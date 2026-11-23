@@ -1,15 +1,9 @@
 $kind: http-request
-name: /register Register a new user
+name: "/register Register a new user"
 description: ""
 url: "{{url}}/register"
 method: POST
 body:
   type: json
-  content: "{\r
-
-    \    \"username\": \"test\",\r
-
-    \    \"password\": \"test\"\r
-
-    }"
-order: 7725
+  content: "{\n  \"username\": \"operator\",\n  \"password\": \"operator-pass\"\n}"
+order: 4000

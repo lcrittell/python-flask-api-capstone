@@ -1,17 +1,76 @@
+# Full stack: API (gunicorn) + RQ worker + PostgreSQL + Redis.
+#   docker compose up --build -d
+# Values come from .env in this folder (see .env.example).
+
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-production}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-inventory}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-inventory}
+  REDIS_URL: redis://redis:6379/0
+  ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  HEALTHCHECK_TIMEOUT_SECONDS: ${HEALTHCHECK_TIMEOUT_SECONDS:-3}
+
 services:
   web:
     build: .
+    image: inventory-api:latest
     ports:
-      - "5005:5000"
-    volumes:
-      - .:/app
+      - "${API_PORT:-5005}:5000"
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    image: inventory-api:latest
+    command: ["python", "worker.py"]
+    environment: *app-env
+    healthcheck:
+      # Healthy when this container's RQ worker is registered in Redis.
+      test: ["CMD", "python", "-c", "import os,socket,sys; from redis import Redis; from rq import Worker; sys.exit(0 if any(w.hostname == socket.gethostname() for w in Worker.all(connection=Redis.from_url(os.environ['REDIS_URL']))) else 1)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    depends_on:
+      web:
+        condition: service_healthy   # web runs the migrations first
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
 
   db:
-    image: postgres
+    image: postgres:16-alpine
     environment:
-      - POSTGRES_PASSWORD=password 
-      - POSTGRES_DB=myapp
+      POSTGRES_USER: ${POSTGRES_USER:-inventory}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-inventory}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  redis_data:

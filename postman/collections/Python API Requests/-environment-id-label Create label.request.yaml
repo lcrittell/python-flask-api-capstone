@@ -1,0 +1,11 @@
+$kind: http-request
+name: "/environment-id-label Create label"
+description: ""
+url: "{{url}}/environment/1/label"
+method: POST
+headers:
+  Authorization: "Bearer {{access_token}}"
+body:
+  type: json
+  content: "{\n  \"name\": \"web\"\n}"
+order: 13000

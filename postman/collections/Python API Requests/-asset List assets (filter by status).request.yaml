@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/asset List assets (filter by status)"
+description: ""
+url: "{{url}}/asset?status=unhealthy"
+method: GET
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 16000

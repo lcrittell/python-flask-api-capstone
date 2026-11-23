@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/healthcheck-id- Poll health check result"
+description: ""
+url: "{{url}}/healthcheck/{{check_id}}"
+method: GET
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 26000

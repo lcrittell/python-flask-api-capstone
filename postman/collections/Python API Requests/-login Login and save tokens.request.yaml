@@ -1,0 +1,13 @@
+$kind: http-request
+name: "/login Login and save tokens"
+description: ""
+url: "{{url}}/login"
+method: POST
+body:
+  type: json
+  content: "{\n  \"username\": \"operator\",\n  \"password\": \"operator-pass\"\n}"
+scripts:
+  - type: afterResponse
+    code: "const r = pm.response.json();\nif (pm.response.code === 200 && r.access_token) {\n    pm.environment.set(\"access_token\", r.access_token);\n    pm.environment.set(\"refresh_token\", r.refresh_token);\n    console.log(\"Tokens saved\");\n}"
+    language: text/javascript
+order: 5000

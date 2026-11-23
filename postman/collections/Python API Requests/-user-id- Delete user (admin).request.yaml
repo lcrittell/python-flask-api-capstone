@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/user-id- Delete user (admin)"
+description: ""
+url: "{{url}}/user/2"
+method: DELETE
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 28000

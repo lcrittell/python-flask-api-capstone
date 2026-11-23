@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/user List users (admin)"
+description: ""
+url: "{{url}}/user"
+method: GET
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 27000

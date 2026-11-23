@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/label-id- Delete label (admin)"
+description: ""
+url: "{{url}}/label/1"
+method: DELETE
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 22000

@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/asset-id- Get asset"
+description: ""
+url: "{{url}}/asset/1"
+method: GET
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 17000

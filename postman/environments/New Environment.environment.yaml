@@ -1,6 +1,11 @@
-name: New Environment
+$kind: collection
+name: Inventory API (local)
 values:
   - key: url
-    value: ''
+    value: 'http://localhost:5005'
   - key: access_token
+    value: ''
+  - key: refresh_token
+    value: ''
+  - key: check_id
     value: ''

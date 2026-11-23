@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/environment List environments"
+description: ""
+url: "{{url}}/environment"
+method: GET
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 10000

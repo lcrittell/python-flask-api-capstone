@@ -1,0 +1,12 @@
+$kind: http-request
+name: "/refresh Rotate refresh token"
+description: ""
+url: "{{url}}/refresh"
+method: POST
+headers:
+  Authorization: "Bearer {{refresh_token}}"
+scripts:
+  - type: afterResponse
+    code: "const r = pm.response.json();\nif (pm.response.code === 200 && r.access_token) {\n    pm.environment.set(\"access_token\", r.access_token);\n    pm.environment.set(\"refresh_token\", r.refresh_token);\n    console.log(\"Tokens saved\");\n}"
+    language: text/javascript
+order: 6000

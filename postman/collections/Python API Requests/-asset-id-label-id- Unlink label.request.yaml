@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/asset-id-label-id- Unlink label"
+description: ""
+url: "{{url}}/asset/1/label/1"
+method: DELETE
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 21000

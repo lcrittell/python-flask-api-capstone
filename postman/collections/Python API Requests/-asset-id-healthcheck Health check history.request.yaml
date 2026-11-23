@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/asset-id-healthcheck Health check history"
+description: ""
+url: "{{url}}/asset/1/healthcheck"
+method: GET
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 24000

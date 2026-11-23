@@ -1,0 +1,11 @@
+$kind: http-request
+name: "/asset-id- Update asset"
+description: ""
+url: "{{url}}/asset/1"
+method: PUT
+headers:
+  Authorization: "Bearer {{access_token}}"
+body:
+  type: json
+  content: "{\n  \"os\": \"ubuntu-24.04\"\n}"
+order: 18000

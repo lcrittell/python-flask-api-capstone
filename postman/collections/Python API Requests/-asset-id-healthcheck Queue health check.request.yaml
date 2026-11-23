@@ -1,0 +1,12 @@
+$kind: http-request
+name: "/asset-id-healthcheck Queue health check"
+description: ""
+url: "{{url}}/asset/1/healthcheck"
+method: POST
+headers:
+  Authorization: "Bearer {{access_token}}"
+scripts:
+  - type: afterResponse
+    code: "const r = pm.response.json();\nif (r.id) { pm.environment.set(\"check_id\", r.id); }"
+    language: text/javascript
+order: 23000

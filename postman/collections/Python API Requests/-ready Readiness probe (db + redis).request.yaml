@@ -1,0 +1,6 @@
+$kind: http-request
+name: "/ready Readiness probe (db + redis)"
+description: ""
+url: "{{url}}/ready"
+method: GET
+order: 2000

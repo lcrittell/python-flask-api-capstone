@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/environment-id-label List labels"
+description: ""
+url: "{{url}}/environment/1/label"
+method: GET
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 14000

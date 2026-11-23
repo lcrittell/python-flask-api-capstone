@@ -1,0 +1,6 @@
+$kind: http-request
+name: "/health Liveness probe"
+description: ""
+url: "{{url}}/health"
+method: GET
+order: 1000

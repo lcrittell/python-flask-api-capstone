@@ -1,6 +1,0 @@
-$kind: http-request
-name: /item/<item_id> Get an item of id item_id
-description: ""
-url: http://localhost:5005/item/1
-method: GET
-order: 6000

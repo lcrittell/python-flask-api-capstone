@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/asset-id- Delete asset (admin)"
+description: ""
+url: "{{url}}/asset/1"
+method: DELETE
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 19000

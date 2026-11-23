@@ -1,0 +1,11 @@
+$kind: http-request
+name: "/environment Create environment"
+description: ""
+url: "{{url}}/environment"
+method: POST
+headers:
+  Authorization: "Bearer {{access_token}}"
+body:
+  type: json
+  content: "{\n  \"name\": \"staging\",\n  \"region\": \"eu-west-1\",\n  \"description\": \"Pre-production\"\n}"
+order: 9000

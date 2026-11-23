@@ -1,0 +1,11 @@
+$kind: http-request
+name: "/asset Create asset (fresh token)"
+description: ""
+url: "{{url}}/asset"
+method: POST
+headers:
+  Authorization: "Bearer {{access_token}}"
+body:
+  type: json
+  content: "{\n  \"hostname\": \"web\",\n  \"ip_address\": \"127.0.0.1\",\n  \"port\": 5000,\n  \"os\": \"linux\",\n  \"environment_id\": 1\n}"
+order: 15000

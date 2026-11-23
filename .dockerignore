@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+.env
+instance
+**/__pycache__
+**/*.pyc
+.pytest_cache
+postman
+.postman
+tests
+*.db

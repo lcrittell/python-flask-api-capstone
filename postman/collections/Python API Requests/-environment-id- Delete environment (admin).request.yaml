@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/environment-id- Delete environment (admin)"
+description: ""
+url: "{{url}}/environment/1"
+method: DELETE
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 12000

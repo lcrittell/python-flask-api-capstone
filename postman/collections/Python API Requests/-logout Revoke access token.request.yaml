@@ -1,0 +1,8 @@
+$kind: http-request
+name: "/logout Revoke access token"
+description: ""
+url: "{{url}}/logout"
+method: POST
+headers:
+  Authorization: "Bearer {{access_token}}"
+order: 8000
