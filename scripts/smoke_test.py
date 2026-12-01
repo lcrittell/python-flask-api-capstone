@@ -11,9 +11,11 @@ revocation and the metrics endpoint. Exits non-zero on the first failure,
 so it can gate a CI/CD pipeline.
 """
 import json
+import socket
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5005").rstrip("/")
@@ -69,12 +71,13 @@ def main():
     print(f"Smoke testing {BASE}")
 
     print("1. Operational endpoints")
-    for _ in range(60):
+    status, data = None, "no response"
+    for _ in range(90):  # allow time for a sleeping free-tier instance to wake
         try:
             status, data = call("GET", "/ready")
             if status == 200:
                 break
-        except urllib.error.URLError:
+        except OSError:  # connection refused / timeout while the service starts
             pass
         time.sleep(1)
     check("GET /ready returns 200 (db + redis reachable)", status == 200, data)
@@ -93,9 +96,18 @@ def main():
     env = ensure("/environment", {"name": "smoke-test", "region": "local"}, token,
                  "/environment", lambda e: e["name"] == "smoke-test")
     check("environment available", bool(env.get("id")))
-    good = ensure("/asset", {"hostname": "web", "ip_address": "127.0.0.1", "port": 5000,
+    # A target the worker can reach: the compose "web" service locally,
+    # otherwise the API's own public host (e.g. on Render).
+    url = urllib.parse.urlparse(BASE)
+    if url.hostname in ("localhost", "127.0.0.1"):
+        host, ip, port = "web", "127.0.0.1", 5000
+    else:
+        host = url.hostname
+        ip = socket.gethostbyname(host)
+        port = url.port or (443 if url.scheme == "https" else 80)
+    good = ensure("/asset", {"hostname": host, "ip_address": ip, "port": port,
                              "environment_id": env["id"]}, token,
-                  "/asset?hostname=web", lambda a: a["hostname"] == "web")
+                  f"/asset?hostname={host}", lambda a: a["hostname"] == host)
     bad = ensure("/asset", {"hostname": "smoke-unreachable.invalid", "ip_address": "10.255.255.1",
                             "port": 9, "environment_id": env["id"]}, token,
                  "/asset?hostname=smoke-unreachable.invalid", lambda a: True)

@@ -1,0 +1,70 @@
+# Render Blueprint: API + background worker + PostgreSQL + Key Value (Redis).
+# Deploy via Render Dashboard -> New -> Blueprint -> select this repo.
+
+services:
+  - type: web
+    name: inventory-api
+    runtime: docker
+    plan: free            # free web services sleep after inactivity; use starter to stay awake
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: JWT_SECRET_KEY
+        generateValue: true          # Render creates a random secret
+      - key: DATABASE_URL
+        fromDatabase:
+          name: inventory-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: inventory-redis
+          property: connectionString
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false                  # you are prompted for this on first deploy
+      - key: SEED_DATA
+        value: "true"
+
+  - type: worker
+    name: inventory-worker
+    runtime: docker
+    plan: starter         # background workers are not available on the free plan
+    dockerCommand: python worker.py
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: JWT_SECRET_KEY
+        fromService:
+          type: web
+          name: inventory-api
+          envVarKey: JWT_SECRET_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: inventory-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: inventory-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: inventory-redis
+    plan: free
+    maxmemoryPolicy: noeviction      # never drop queued jobs or revoked tokens
+    ipAllowList: []                  # internal access only
+
+databases:
+  - name: inventory-db
+    plan: free
+    databaseName: inventory
+    user: inventory
